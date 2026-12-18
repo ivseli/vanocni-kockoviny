@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AsaC+3i8cSCAtjbvSBDRQWcFxkJNTIgpTk48RVsEz+0='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Vánoční kočkoviny</title>
+<!-- CSS: pouze vzhled, žádné externí zdroje. -->
+<style>
+:root { --paper:#fffaf0; --red:#b83840; --green:#32755a; --ink:#303b38; --gold:#e4b54d; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; padding:24px 16px; background:#f0f4ed; color:var(--ink); font:17px/1.5 system-ui,sans-serif; display:grid; place-items:center; }
+main { width:min(100%,480px); background:var(--paper); border:1px solid #e3dfd1; border-radius:24px; padding:24px; box-shadow:0 12px 40px #344c3512; text-align:center; }
+h1 { font: bold clamp(28px,7vw,38px)/1.15 Georgia,serif; color:var(--red); margin:4px 0 12px; }
+p { margin:8px 0; } .intro { color:#53635a; font-size:15px; }
+.scene { width:100%; max-width:320px; height:auto; display:block; margin:auto; }
+h2 {
+  font-size: 21px;
+  line-height: 1.35;
+  margin: 24px 0 16px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+#answers { display:grid; gap:10px; }
+button { font:inherit; font-weight:600; color:var(--ink); background:white; border:1.5px solid #b8cbbd; border-radius:12px; padding:13px 15px; cursor:pointer; text-align:left; overflow-wrap:anywhere; }
+button:hover:not(:disabled) { background:#e9f3e9; border-color:var(--green); } button:focus-visible { outline:3px solid #236f9a; outline-offset:3px; }
+/* Zvýraznění nesprávné odpovědi */
+button.wrong {
+  background: #fbdcda;
+  border-color: var(--red);
+  color: #962d35;
+  box-shadow: inset 0 0 0 1px var(--red);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  animation: shake 0.35s ease;
+}
+
+button.wrong::after {
+  content: "✕";
+  font-size: 22px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+button.wrong:hover {
+  background: #fbdcda;
+  border-color: var(--red);
+}
+
+button:disabled {
+  cursor: default;
+}
+
+/* Krátké zatřesení tlačítka */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25%, 75% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+}
+/* Kočičí reakce na nesprávnou odpověď */
+#feedback {
+  min-height: 48px;
+  padding-top: 12px;
+}
+
+#cat-feedback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.feedback-cat {
+  width: 100px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+/* Komiksová bublina */
+.speech-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: #fff1e9;
+  border: 1.5px solid var(--red);
+  border-radius: 14px;
+  padding: 14px 10px;
+  color: #962d35;
+}
+
+.speech-bubble::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: #fff1e9;
+  border-left: 1.5px solid var(--red);
+  border-bottom: 1.5px solid var(--red);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+#feedback-message {
+  font-weight: bold;
+  margin: 0;
+}
+
+.try-again {
+  font-size: 14px;
+  margin: 5px 0 0;
+}
+
+.holly {
+  position: absolute;
+  top: -12px;
+  right: 6px;
+  width: 32px;
+  height: 25px;
+}
+
+@media (max-width: 380px) {
+  .feedback-cat { width: 75px; }
+  #cat-feedback { gap: 8px; }
+}
+/* Zobrazení výsledku */
+#result {
+  position: relative;
+  padding: 10px 0;
+}
+
+#result h2 {
+  color: var(--green);
+  font-size: 25px;
+  margin: 8px 0;
+}
+
+/* Slavnostní ilustrace */
+#gift {
+  width: 100%;
+  max-width: 290px;
+  height: auto;
+  overflow: visible;
+  display: block;
+  margin: 12px auto;
+}
+
+/* Kočka vyskakující z krabice */
+#happy-cat {
+  animation: cat-pop 0.8s ease-out both;
+}
+
+@keyframes cat-pop {
+  0% {
+    transform: translateY(45px);
+    opacity: 0;
+  }
+  75% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Otevření víka */
+#lid {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: open 0.7s ease-out both;
+}
+
+@keyframes open {
+  from { transform: translate(85px, 35px); }
+  to { transform: rotate(-25deg); }
+}
+
+/* Zlaté prskavky */
+.sparkler {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle 0.55s ease-in-out 5 alternate;
+}
+
+@keyframes sparkle {
+  from {
+    opacity: 0.4;
+    scale: 0.85;
+  }
+  to {
+    opacity: 1;
+    scale: 1.1;
+  }
+}
+
+/* Slavnostní kočičí oznámení */
+.found-owner {
+  color: var(--green);
+  font-size: 21px;
+  font-weight: bold;
+  line-height: 1.4;
+  margin: 16px 0;
+  text-wrap: balance;
+}
+
+.gold-star {
+  color: #b68b30;
+}
+
+/* Políčko se jménem obdarovaného */
+.recipient-box {
+  background: #fff5da;
+  border: 2px solid #d9bd7a;
+  border-radius: 16px;
+  padding: 18px 12px;
+  margin: 18px 0;
+  animation: reveal-name 0.7s ease-out both;
+}
+
+.recipient-label {
+  color: #77633b;
+  font-weight: 600;
+  margin: 0;
+}
+
+#recipient {
+  font: bold clamp(32px, 8vw, 44px)/1.2 Georgia, serif;
+  color: var(--red);
+  overflow-wrap: anywhere;
+  margin: 8px 0 0;
+}
+
+@keyframes reveal-name {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Závěrečná hláška */
+.success-note {
+  color: var(--green);
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* Padající vločky a hvězdičky */
+#confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.piece {
+  position: absolute;
+  top: 0;
+  line-height: 1;
+  animation: fall 2.5s ease-out both;
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(-20px) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(320px) rotate(160deg);
+    opacity: 0;
+  }
+}
+footer { margin-top:14px; font-size:12px; color:#637367; } [hidden] { display:none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+  }
+
+  #lid {
+    transform: rotate(-25deg);
+  }
+
+  .piece {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+<!-- HTML: struktura stránky a vlastní jednoduchá SVG ilustrace. -->
+<main>
+<svg class="scene" viewBox="0 0 320 180" role="img" aria-label="Šedá kočka zamotaná do světýlek vedle vánočního stromku a dárků">
+<ellipse cx="160" cy="163" rx="142" ry="10" fill="#e9e5d8"/>
+<g stroke="#e4b54d" stroke-width="2" stroke-linecap="round"><path d="M22 35v12m-6-6h12M285 25v12m-6-6h12M269 70v10m-5-5h10M112 15v10m-5-5h10"/></g>
+<rect x="76" y="135" width="19" height="27" rx="3" fill="#96694b"/>
+<path d="M85 20L43 78H59L29 118H48L18 147H153L124 118H141L111 78H127Z" fill="#438361" stroke="#30674e" stroke-width="2" stroke-linejoin="round"/>
+<path d="M48 87Q83 106 120 86M37 121Q86 141 134 117" fill="none" stroke="#f5d17b" stroke-width="3"/>
+<path d="M85 5l5 11 12 1-9 8 3 12-11-6-10 6 2-12-9-8 12-1z" fill="#e4b54d"/>
+<g fill="#c94b4c"><circle cx="70" cy="64" r="6"/><circle cx="105" cy="98" r="6"/><circle cx="58" cy="130" r="6"/></g><g fill="#fff1b7"><circle cx="94" cy="51" r="4"/><circle cx="57" cy="99" r="4"/><circle cx="117" cy="134" r="4"/></g>
+<g stroke="#a83840" stroke-width="2"><rect x="119" y="131" width="48" height="32" rx="3" fill="#cf5556"/><path d="M143 131v32M119 143h48" stroke="#f7d88a" stroke-width="6"/><path d="M143 131q-24-20-19-4q6 8 19 4q22-20 21-5q-5 8-21 5" fill="none" stroke="#e4b54d" stroke-width="3"/></g>
+<!-- Kočka: ocas, tělo, uši, obličej a zamotaná světýlka. -->
+<path d="M245 144Q290 151 289 118Q286 104 277 112" fill="none" stroke="#777f88" stroke-width="15" stroke-linecap="round"/>
+<ellipse cx="218" cy="132" rx="38" ry="31" fill="#929aa2" stroke="#59636c" stroke-width="2"/>
+<path d="M179 83L176 48L203 65Q218 60 233 65L259 48L256 85Q266 113 240 122Q216 132 191 119Q173 108 179 83Z" fill="#a4abb2" stroke="#59636c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M182 58l4 21 15-10M251 58l-3 21-14-10" fill="#e8b3b0"/>
+<path d="M209 65l3 13m8-14v13m8-12-3 13" stroke="#747e87" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="200" cy="94" rx="5" ry="7" fill="#303b38"/><ellipse cx="236" cy="94" rx="5" ry="7" fill="#303b38"/>
+<path d="M213 103q5-4 10 0l-5 5z" fill="#b65b67"/><path d="M218 108q-5 7-11 2m11-2q5 7 11 2M190 103l-15-3m15 8-15 3m71-8 15-3m-15 8 15 3" fill="none" stroke="#59636c" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M179 121Q217 143 254 120Q268 145 199 151Q177 151 180 134Q194 118 243 145" fill="none" stroke="#32755a" stroke-width="2.5"/>
+<g stroke="#fffaf0" stroke-width="1"><circle cx="188" cy="126" r="5" fill="#e4b54d"/><circle cx="218" cy="133" r="5" fill="#c94b4c"/><circle cx="251" cy="123" r="5" fill="#e4b54d"/><circle cx="236" cy="147" r="5" fill="#6ba7ba"/><circle cx="191" cy="148" r="5" fill="#c94b4c"/></g>
+<ellipse cx="202" cy="158" rx="13" ry="7" fill="#a4abb2"/><ellipse cx="235" cy="158" rx="13" ry="7" fill="#a4abb2"/>
+<rect x="34" y="145" width="34" height="20" rx="3" fill="#e4b54d"/><path d="M51 145v20M34 152h34" stroke="#fff5d5" stroke-width="4"/>
+</svg>
+<h1>Vánoční kočkoviny</h1>
+<section id="quiz">
+<p class="intro">Jejda! Kočka zase pomíchala všechny dárky.<br> Odpověz správně a zjisti, komu tento patří.</p>
+<h2 id="question"></h2>
+<div id="answers"></div>
+<div id="feedback" role="status" aria-live="polite">
+  <div id="cat-feedback" hidden>
+
+    <!-- Mrkající vánoční kočka -->
+    <svg class="feedback-cat" viewBox="0 0 135 145"
+         aria-hidden="true">
+
+      <g transform="rotate(-8 65 80)">
+
+        <!-- Hlava a uši -->
+        <path d="M22 65L16 32L43 47Q60 41 77 47L102 32L98 65Q109 104 83 117Q60 128 37 117Q11 104 22 65Z"
+              fill="#a4abb2" stroke="#59636c" stroke-width="2.5"/>
+        <path d="M23 41L28 61L39 49M95 41L91 61L80 49"
+              fill="#e8b3b0"/>
+
+        <!-- Vánoční čepice -->
+        <path d="M35 43Q29 19 51 9Q73 -2 96 24L105 37Q83 24 74 31L80 47Z"
+              fill="#b8323e" stroke="#922a32" stroke-width="2"/>
+        <circle cx="105" cy="36" r="10"
+                fill="#fffdf5" stroke="#ded8cd"/>
+        <rect x="31" y="36" width="54" height="15" rx="7"
+              transform="rotate(8 31 36)"
+              fill="#fffdf5" stroke="#ded8cd"/>
+
+        <!-- Proužky na čele -->
+        <path d="M52 56l3 10m7-11v11m8-10-3 10"
+              stroke="#78818a" stroke-width="3"
+              stroke-linecap="round"/>
+
+        <!-- Otevřené oko -->
+        <ellipse cx="39" cy="77" rx="11" ry="13"
+                 fill="#fffdf5"/>
+        <ellipse cx="42" cy="76" rx="5" ry="8"
+                 fill="#35443b"/>
+        <circle cx="44" cy="72" r="2" fill="white"/>
+
+        <!-- Mrkající oko a obočí -->
+        <path d="M70 79q9-9 19 0"
+              fill="none" stroke="#35443b"
+              stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M70 64q10-6 18 0"
+              fill="none" stroke="#59636c"
+              stroke-width="2.5" stroke-linecap="round"/>
+
+        <!-- Růžové tváře -->
+        <ellipse cx="32" cy="91" rx="8" ry="4"
+                 fill="#e8b3b0"/>
+        <ellipse cx="88" cy="91" rx="8" ry="4"
+                 fill="#e8b3b0"/>
+
+        <!-- Nos a úsměv -->
+        <path d="M54 88q6-5 12 0l-6 6z" fill="#b65b67"/>
+        <path d="M60 94q-8 12-17 1m17-1q8 12 17 1"
+              fill="none" stroke="#41494d"
+              stroke-width="2.5" stroke-linecap="round"/>
+
+        <!-- Vyplazený jazýček -->
+        <path d="M59 101q0 17 10 12q5-4 1-12"
+              fill="#e98c9d" stroke="#925663"
+              stroke-width="1.5"/>
+        <path d="M65 103l2 5"
+              stroke="#bd6578" stroke-width="1.5"/>
+
+        <!-- Vousky -->
+        <path d="M28 87l-17-4m17 10-17 3m81-9 17-4m-17 10 17 3"
+              fill="none" stroke="#59636c"
+              stroke-width="1.8" stroke-linecap="round"/>
+
+        <!-- Obojek a zlatá rolnička -->
+        <path d="M39 117Q60 129 81 117"
+              stroke="#326749" stroke-width="7" fill="none"/>
+        <circle cx="60" cy="126" r="6"
+                fill="#d9aa46" stroke="#a57b2d"/>
+        <path d="M57 128h6"
+              stroke="#8a672a" stroke-width="1.5"/>
+
+      </g>
+
+      <!-- Drobné zlaté čárky -->
+      <path d="M117 61l4-7m0 15 9-2"
+            stroke="#d1a13d" stroke-width="2.5"
+            stroke-linecap="round"/>
+
+    </svg>
+
+    <!-- Bublina s kočičí hláškou -->
+    <div class="speech-bubble">
+
+      <!-- Vánoční cesmína -->
+      <svg class="holly" viewBox="0 0 40 30"
+           aria-hidden="true">
+        <path d="M20 17Q2 -4 5 12Q-2 17 9 23Q16 25 20 17"
+              fill="#42764c"/>
+        <path d="M20 17Q38 -4 35 12Q42 17 31 23Q24 25 20 17"
+              fill="#32755a"/>
+        <circle cx="16" cy="18" r="4" fill="#b8323e"/>
+        <circle cx="24" cy="18" r="4" fill="#b8323e"/>
+        <circle cx="20" cy="24" r="4" fill="#ce5559"/>
+      </svg>
+
+      <p id="feedback-message"></p>
+      <p class="try-again">Zkus to znovu!</p>
+
+    </div>
+  </div>
+</div>
+</section>
+<section id="result" hidden>
+
+  <!-- Padající vločky a hvězdičky -->
+  <div id="confetti" aria-hidden="true"></div>
+
+  <h2 id="success" tabindex="-1">
+    Hurá! Záhada vyřešena!
+  </h2>
+
+  <!-- Slavnostní ilustrace -->
+  <svg id="gift" viewBox="0 0 320 215"
+       aria-hidden="true">
+
+    <!-- Levá prskavka -->
+    <path d="M55 75L103 176"
+          stroke="#95816c" stroke-width="2.2"
+          stroke-linecap="round"/>
+
+    <g transform="translate(55 70)">
+      <g class="sparkler">
+
+        <circle r="23" fill="#eac563" opacity=".12"/>
+
+        <path d="M0 -7V-30 M0 7V30
+                 M-7 0H-30 M7 0H30
+                 M-6 -6L-23 -23 M6 6L23 23
+                 M6 -6L23 -23 M-6 6L-23 23"
+              stroke="#d9aa46" stroke-width="1.8"
+              stroke-linecap="round"/>
+
+        <path d="M-3 -8L-10 -23 M3 8L10 23
+                 M8 -3L23 -10 M-8 3L-23 10"
+              stroke="#e6b849" stroke-width="1.2"/>
+
+        <circle cy="-37" r="1.8" fill="#d9aa46"/>
+        <circle cx="36" r="1.8" fill="#d9aa46"/>
+        <circle cy="36" r="1.8" fill="#d9aa46"/>
+        <circle cx="-35" r="1.8" fill="#d9aa46"/>
+
+        <circle r="5" fill="#f3ce68"/>
+        <circle r="2.5" fill="#fffdf5"/>
+
+      </g>
+    </g>
+
+    <!-- Pravá prskavka -->
+    <path d="M267 70L222 176"
+          stroke="#95816c" stroke-width="2.2"
+          stroke-linecap="round"/>
+
+    <g transform="translate(267 65)">
+      <g class="sparkler">
+
+        <circle r="23" fill="#eac563" opacity=".12"/>
+
+        <path d="M0 -7V-30 M0 7V30
+                 M-7 0H-30 M7 0H30
+                 M-6 -6L-23 -23 M6 6L23 23
+                 M6 -6L23 -23 M-6 6L-23 23"
+              stroke="#d9aa46" stroke-width="1.8"
+              stroke-linecap="round"/>
+
+        <path d="M-3 -8L-10 -23 M3 8L10 23
+                 M8 -3L23 -10 M-8 3L-23 10"
+              stroke="#e6b849" stroke-width="1.2"/>
+
+        <circle cy="-37" r="1.8" fill="#d9aa46"/>
+        <circle cx="36" r="1.8" fill="#d9aa46"/>
+        <circle cy="36" r="1.8" fill="#d9aa46"/>
+        <circle cx="-35" r="1.8" fill="#d9aa46"/>
+
+        <circle r="5" fill="#f3ce68"/>
+        <circle r="2.5" fill="#fffdf5"/>
+
+      </g>
+    </g>
+
+    <!-- Drobné sněhové vločky -->
+    <g fill="#a9bec5" font-size="17">
+      <text x="25" y="25">❄</text>
+      <text x="92" y="18">❄</text>
+      <text x="270" y="22">❄</text>
+      <text x="290" y="115">❄</text>
+      <text x="22" y="155">❄</text>
+    </g>
+
+    <!-- Veselá kočka -->
+    <g transform="translate(10 5)">
+      <g id="happy-cat">
+
+        <!-- Hlava a uši -->
+        <path d="M101 99L97 59L124 77
+                 Q150 66 176 77L202 59L199 99
+                 Q209 130 150 140Q91 130 101 99Z"
+              fill="#a4abb2" stroke="#59636c"
+              stroke-width="2"/>
+
+        <path d="M103 68l5 23 14-13
+                 m75-10-5 23-14-13"
+              fill="#e8b3b0"/>
+
+        <!-- Veselé oči -->
+        <path d="M119 97q9-12 18 0
+                 m26 0q9-12 18 0"
+              fill="none" stroke="#35443b"
+              stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Nos a úsměv -->
+        <path d="M145 106q5-5 10 0l-5 5z"
+              fill="#b65b67"/>
+
+        <path d="M139 114q11 17 22 0z"
+              fill="#41494d"/>
+
+        <!-- Růžové tváře -->
+        <ellipse cx="118" cy="111" rx="8" ry="4"
+                 fill="#e8b3b0"/>
+        <ellipse cx="182" cy="111" rx="8" ry="4"
+                 fill="#e8b3b0"/>
+
+        <!-- Vousky -->
+        <path d="M111 108l-15-4m15 10-15 3
+                 m93-9 15-4m-15 10 15 3"
+              fill="none" stroke="#59636c"
+              stroke-width="1.5"/>
+
+        <!-- Vánoční čepice -->
+        <path d="M115 73Q108 32 139 20
+                 Q169 10 191 47L197 59
+                 Q173 45 169 62L176 76Z"
+              fill="#b8323e" stroke="#922a32"
+              stroke-width="2"/>
+
+        <rect x="112" y="65" width="68"
+              height="15" rx="7"
+              transform="rotate(5 112 65)"
+              fill="#fffdf5" stroke="#ded8cd"/>
+
+        <circle cx="197" cy="57" r="11"
+                fill="#fffdf5" stroke="#ded8cd"/>
+
+      </g>
+
+      <!-- Krabice -->
+      <rect x="92" y="135" width="116"
+            height="56" rx="4" fill="#b8323e"/>
+
+      <rect x="141" y="135" width="18"
+            height="56" fill="#e3b94f"/>
+
+      <path d="M92 150H208"
+            stroke="#922a32" stroke-width="2"
+            opacity=".5"/>
+
+      <!-- Kočičí tlapky -->
+      <ellipse cx="108" cy="135" rx="13" ry="8"
+               fill="#a4abb2" stroke="#59636c"/>
+
+      <ellipse cx="192" cy="135" rx="13" ry="8"
+               fill="#a4abb2" stroke="#59636c"/>
+
+      <!-- Odskočené víko s mašlí -->
+      <g id="lid">
+
+        <rect x="25" y="109" width="78"
+              height="20" rx="3" fill="#b8323e"/>
+
+        <rect x="59" y="109" width="14"
+              height="20" fill="#e3b94f"/>
+
+        <path d="M66 109
+                 C22 87 52 74 66 109
+                 C105 74 110 95 66 109"
+              fill="none" stroke="#d9aa46"
+              stroke-width="6"/>
+
+      </g>
+    </g>
+
+  </svg>
+
+  <!-- Slavnostní oznámení -->
+  <p class="found-owner">
+    <span class="gold-star" aria-hidden="true">✦</span>
+    Kočka konečně našla majitele dárku!
+    <span class="gold-star" aria-hidden="true">✦</span>
+  </p>
+
+  <!-- Jméno obdarovaného -->
+  <div class="recipient-box">
+    <p class="recipient-label">Ježíšek na jmenovku napsal…</p>
+    <p id="recipient"></p>
+  </div>
+
+  <!-- Závěrečná hláška -->
+  <p class="success-note">
+    O jeden vánoční průšvih méně! 🐾
+  </p>
+
+</section>
+<footer>Vánoční kočičí mise · zkušební verze</footer>
+</main>
+<!-- JavaScript: lokální data a reakce na kliknutí. -->
+<script>
+'use strict';
+// 1. Zkušební data. Zatím se nic nenačítá z QR kódu ani internetu.
+const demoGift = {
+  question: 'Kolik srdcí má chobotnice?',
+  answers: ['Jedno', 'Dvě', 'Tři', 'Tolik, kolik má kočka životů'],
+  correct: 2, // Index správné odpovědi: JavaScript počítá od nuly.
+  recipient: 'Babička'
+};
+// Načtení dat dárku z URL
+function loadGift() {
+
+  // Získání části adresy za znakem #
+  const encoded = window.location.hash.slice(1);
+
+  // Pokud URL neobsahuje data, použijeme demo otázku
+  if (!encoded) {
+    return demoGift;
+  }
+
+  try {
+
+    // Kontrola povolených znaků Base64URL
+    if (!/^[A-Za-z0-9_-]+$/.test(encoded)) {
+      throw new Error('Neplatný formát dat');
+    }
+
+    // Převod Base64URL na standardní Base64
+    const base64 = encoded
+      .replace(/-/g, '+')
+      .replace(/_/g, '/');
+
+    // Doplnění potřebných znaků =
+    const padded = base64.padEnd(
+      Math.ceil(base64.length / 4) * 4,
+      '='
+    );
+
+    // Dekódování dat na jednotlivé bajty
+    const bytes = Uint8Array.from(
+      atob(padded),
+      char => char.charCodeAt(0)
+    );
+
+    // Převod bajtů na text v UTF-8
+    const json = new TextDecoder(
+      'utf-8',
+      { fatal: true }
+    ).decode(bytes);
+
+    // Převod JSON textu na objekt
+    const data = JSON.parse(json);
+
+    // Kontrola struktury dat
+    if (!isValidGift(data)) {
+      throw new Error('Neplatná struktura dat');
+    }
+
+    return data;
+
+  } catch (error) {
+
+    // Neplatný nebo poškozený QR kód
+    return null;
+
+  }
+}
+// Kontrola neprázdného textu
+function isValidText(value) {
+  return typeof value === 'string' &&
+    value.trim().length > 0;
+}
+
+// Kontrola struktury dat dárku
+function isValidGift(data) {
+
+  return (
+    data !== null &&
+    typeof data === 'object' &&
+    !Array.isArray(data) &&
+
+    isValidText(data.question) &&
+    isValidText(data.recipient) &&
+
+    Array.isArray(data.answers) &&
+    data.answers.length >= 2 &&
+    data.answers.length <= 4 &&
+    data.answers.every(isValidText) &&
+
+    Number.isInteger(data.correct) &&
+    data.correct >= 0 &&
+    data.correct < data.answers.length
+  );
+}
+
+// Načtení aktuálního dárku
+const gift = loadGift();
+
+const messages = ['Vedle jak ta jedle!','To je ale pěkná kočkovina!','Tak tohle Ježíškovi radši neřekneme.“', 'Mňau! Zkus to ještě jednou.', 'Samá voda… nebo spíš mléko?', 'Tudy cesta pod stromeček nevede.', 'Tak za tohle žádný pamlsek nebude!'];
+let previousMessage = -1;
+let solved = false;
+// 2. Zobrazíme otázku a vytvoříme tlačítka. Text není interpretován jako HTML.
+function renderQuestion() {
+  document.getElementById('question').textContent = gift.question;
+  gift.answers.forEach(function(answer, index) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = answer;
+    button.addEventListener('click', function() { checkAnswer(index, button); });
+    document.getElementById('answers').appendChild(button);
+  });
+}
+// 3. Vyhodnotíme odpověď. Chybnou možnost lze zkusit znovu.
+function checkAnswer(index, button) {
+  if (solved) return;
+
+  if (index === gift.correct) {
+    solved = true;
+    revealRecipient();
+    return;
+  }
+
+  // Odstranění předchozího zvýraznění
+  document.querySelectorAll('#answers button')
+    .forEach(function(item) {
+      item.classList.remove('wrong');
+    });
+
+  // Obnovení animace i při opakovaném kliknutí
+  void button.offsetWidth;
+
+  // Zvýraznění nesprávné odpovědi
+  button.classList.add('wrong');
+
+  // Náhodný výběr hlášky bez opakování
+  let next;
+
+  do {
+    next = Math.floor(Math.random() * messages.length);
+  } while (next === previousMessage && messages.length > 1);
+
+  previousMessage = next;
+
+  // Zobrazení kočičího komentáře
+  document.getElementById('cat-feedback').hidden = false;
+
+  document.getElementById('feedback-message')
+    .textContent = messages[next];
+}
+// 4. Skryjeme otázku a zobrazíme jméno obdarovaného.
+function revealRecipient() {
+  document.getElementById('recipient').textContent = gift.recipient;
+  document.getElementById('quiz').hidden = true;
+  document.getElementById('result').hidden = false;
+  document.getElementById('success').focus();
+  showConfetti();
+}
+// 5. Slavnostní sněžení a zlaté hvězdičky
+function showConfetti() {
+
+  const symbols = ['❄', '✦', '❅', '✧'];
+
+  const colors = [
+    '#a9bec5',
+    '#d9aa46',
+    '#b7ccd5',
+    '#e4b54d'
+  ];
+
+  const container = document.getElementById('confetti');
+
+  for (let i = 0; i < 32; i += 1) {
+
+    const piece = document.createElement('span');
+
+    piece.className = 'piece';
+
+    const type = i % symbols.length;
+
+    // Vločka nebo hvězdička
+    piece.textContent = symbols[type];
+
+    // Barva
+    piece.style.color = colors[type];
+
+    // Náhodná vodorovná pozice
+    piece.style.left = Math.random() * 100 + '%';
+
+    // Náhodná velikost
+    piece.style.fontSize =
+      (10 + Math.random() * 12) + 'px';
+
+    // Náhodné zpoždění animace
+    piece.style.animationDelay =
+      Math.random() * 0.5 + 's';
+
+    container.appendChild(piece);
+  }
+}
+// Spuštění aplikace
+if (gift !== null) {
+
+  renderQuestion();
+
+} else {
+
+  // Zobrazení zprávy při neplatném QR kódu
+  document.getElementById('question').textContent =
+    'Jejda! Kočka zase něco provedla.';
+
+  document.getElementById('answers').textContent =
+    'Tento QR kód se nepodařilo načíst. ' +
+    'Zkus ho prosím naskenovat znovu.';
+
+}
+</script>
+</body>
+</html>
