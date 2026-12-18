@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0el1BIpaFh25i+jvjGFlPKtrWXafHYApq2lvT7rsUR4='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Hqc762h7LJfYrJR/wBSao6A+/4hd4/q+xtwtuAky4WY='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Vánoční kočkoviny</title>
 <!-- CSS: pouze vzhled, žádné externí zdroje. -->
 <style>
@@ -805,9 +805,9 @@ function checkAnswer(index, button) {
   document.getElementById('feedback-message')
     .textContent = messages[next];
     
-    document.getElementById('cat-feedback').scrollIntoView({
+   document.getElementById('cat-feedback').scrollIntoView({
   behavior: 'smooth',
-  block: 'nearest'
+  block: 'center'
 });
 }
 // 4. Skryjeme otázku a zobrazíme jméno obdarovaného.
