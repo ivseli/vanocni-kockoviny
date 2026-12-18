@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Hqc762h7LJfYrJR/wBSao6A+/4hd4/q+xtwtuAky4WY='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KgzRXl1H3wSO+GSOqaRch4Ql1TtojFtWb8u72nu5UT0='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Vánoční kočkoviny</title>
 <!-- CSS: pouze vzhled, žádné externí zdroje. -->
 <style>
@@ -877,6 +877,10 @@ if (gift !== null) {
     'Zkus ho prosím naskenovat znovu.';
 
 }
+// Při načtení jiného QR kódu znovu inicializujeme aplikaci
+window.addEventListener('hashchange', function() {
+  window.location.reload();
+});
 </script>
 </body>
 </html>
